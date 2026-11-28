@@ -401,7 +401,6 @@ README shows, with `source = "github.com/cosyte/terraform-aws-pathways//modules/
 │   ├── <name>/              one per submodule (kms, logs, ...), each tested on its own
 │   └── example-<name>/      one per example with Terraform, planned whole
 └── scripts/
-    ├── check-no-emdash.sh   no em or en dash in any tracked file
     ├── docs.sh              the generated docs pages match the code; every example has a page
     ├── pack-docs.sh         the release's docs-content.tar.gz and source.tar.gz
     ├── validate.sh          the layout, then terraform validate in every directory
@@ -537,7 +536,7 @@ pins:
 
 ```sh
 mise exec terraform -- terraform fmt -check -recursive
-scripts/check-no-emdash.sh
+npx --yes @cosyte/script-utils@0.1.16 no-emdash
 mise exec terraform-docs -- scripts/docs.sh
 mise exec terraform -- scripts/validate.sh
 mise exec trivy -- scripts/policy.sh

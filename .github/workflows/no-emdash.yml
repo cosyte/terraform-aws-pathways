@@ -1,6 +1,18 @@
 # Brand gate: no em dash and no en dash, in the tracked files and in what a squash merge writes to
-# main: the pull request's title and body, and the commit messages on the branch. The `edited`
-# trigger re-checks a pull request after its title or body changes.
+# main: the pull request's title and body, and the commit messages on the branch. The gate is
+# `cosyte-no-emdash` from @cosyte/script-utils, run through npx at one exact version.
+#
+# Two jobs, and only the first can be a required check:
+#
+#   no-emdash           the tracked files and their names.
+#   no-emdash-messages  the pull request title and body and the branch's commit messages. It is
+#                       never a required check: Dependabot pastes upstream release notes into a
+#                       pull request body, dashes included. It still goes red on such a body, so
+#                       read its result and edit the dash out before merging.
+#
+# The `edited` trigger re-checks a pull request after its title or body changes. There is no
+# concurrency group: a push and an edit can arrive together, and a canceled run would count as a
+# failed check until someone re-ran it.
 
 name: Em-dash gate
 
@@ -18,27 +30,36 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # The commit-message half needs the branch's history, not just its tip.
-          fetch-depth: 0
 
       - name: Tracked files
-        run: scripts/check-no-emdash.sh
+        run: npx --yes @cosyte/script-utils@0.1.16 no-emdash
+
+  no-emdash-messages:
+    name: no-emdash-messages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit messages need the branch's history, not just its tip.
+          fetch-depth: 0
 
       # The title and body are user input: they reach the script through env, never through an
-      # expression inside the script.
-      - name: Pull request title and body
+      # expression inside the script. The text is collected first and scanned second, so a failed
+      # `git log` fails the step instead of hiding behind a clean title and body.
+      - name: Pull request title, body, and commit messages
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: |
-          printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" \
-            | scripts/check-no-emdash.sh --stdin 'the pull request title and body'
-
-      - name: Commit messages on this branch
-        env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          git log --format=%B "${BASE_SHA}..${HEAD_SHA}" \
-            | scripts/check-no-emdash.sh --stdin 'the commit messages on this branch'
+          set -euo pipefail
+          {
+            printf '%s\n' "$PR_TITLE"
+            printf '%s\n' "$PR_BODY"
+            git log --format=%B "${BASE_SHA}..${HEAD_SHA}"
+          } > "${RUNNER_TEMP}/pr-messages.txt"
+          npx --yes @cosyte/script-utils@0.1.16 no-emdash \
+            --stdin 'the pull request title, body, or commit messages' \
+            < "${RUNNER_TEMP}/pr-messages.txt"
