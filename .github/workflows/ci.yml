@@ -1,4 +1,4 @@
-# The module's checks, the same commands as the Gate in CLAUDE.md. None of them needs AWS
+# The module's checks, the same commands as the gate in AGENTS.md. None of them needs AWS
 # credentials: no job assumes a role, reads a secret or declares an environment, so a run on any
 # pull request reaches the same answer. Nothing here plans against or applies to a real account.
 #
@@ -6,7 +6,7 @@
 #   docs        the generated docs-content/ pages match the code, every example has a page
 #               (scripts/docs.sh), and docs-content/ passes the docs-content structure check
 #   validate    the layout, then terraform init -backend=false and validate, the module, each
-#               submodule and each example (scripts/validate.sh)
+#               submodule and each example (scripts/validate.sh), then the CLAUDE.md card check
 #   tf-test     terraform test per subject under tests/, mocked aws provider, plan only
 #               (scripts/test.sh), then the release's two archives built from that run, as the
 #               release workflow builds them
@@ -103,6 +103,10 @@ jobs:
 
       - name: the layout, and terraform validate of the module, each submodule and each example
         run: scripts/validate.sh
+
+      # The CLAUDE.md card check, from our shared toolchain, at an exact version.
+      - name: CLAUDE.md card check
+        run: npx --yes @cosyte/script-utils@0.1.16 claude-card
 
   tf-test:
     name: tf-test
