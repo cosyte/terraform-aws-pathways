@@ -531,21 +531,8 @@ Pull requests are welcome. Each concern is a submodule under `modules/` with its
 `tests/<name>` directory, called from the root's `main.tf`, and `scripts/validate.sh` and
 `scripts/test.sh` refuse a layout that breaks that rule. A changed input is a regenerated page in
 `docs-content/` (`scripts/docs.sh`), committed with it, and a new example is a new page. Every value
-in a file is synthetic. Run the gate from the repo root, in this order, on the versions `mise.toml`
-pins:
-
-```sh
-mise exec terraform -- terraform fmt -check -recursive
-npx --yes @cosyte/script-utils@0.1.16 no-emdash
-mise exec terraform-docs -- scripts/docs.sh
-mise exec terraform -- scripts/validate.sh
-mise exec trivy -- scripts/policy.sh
-mise exec actionlint -- actionlint
-mise exec terraform -- scripts/test.sh
-```
-
-CI runs the same checks on every pull request, each its own job in `.github/workflows/ci.yml`.
-[CLAUDE.md](CLAUDE.md) says what each command checks. The organization's
+in a file is synthetic. The gate, the commands CI runs on every pull request, is in
+[AGENTS.md](AGENTS.md), with what each command checks. The organization's
 [contributing guide](https://github.com/cosyte/.github/blob/main/CONTRIBUTING.md) and
 [code of conduct](https://github.com/cosyte/.github/blob/main/CODE_OF_CONDUCT.md) apply here.
 
