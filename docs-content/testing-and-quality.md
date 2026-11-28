@@ -50,7 +50,7 @@ From a clone, on the versions `mise.toml` pins:
 
 ```sh
 mise exec terraform -- terraform fmt -check -recursive
-scripts/check-no-emdash.sh
+npx --yes @cosyte/script-utils@0.1.16 no-emdash
 mise exec terraform-docs -- scripts/docs.sh
 mise exec terraform -- scripts/validate.sh
 mise exec trivy -- scripts/policy.sh

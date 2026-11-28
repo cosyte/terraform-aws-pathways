@@ -32,7 +32,7 @@ needs, so mise installs only that one: mise's own install of tflint fails its at
 
 ```sh
 mise exec terraform -- terraform fmt -check -recursive
-scripts/check-no-emdash.sh
+npx --yes @cosyte/script-utils@0.1.16 no-emdash
 mise exec terraform-docs -- scripts/docs.sh
 mise exec terraform -- scripts/validate.sh
 mise exec trivy -- scripts/policy.sh
@@ -58,8 +58,9 @@ mise exec terraform -- scripts/test.sh
   run only those, after the same checks: `scripts/test.sh tests/example-minimal`.
 
 CI runs the same checks on every pull request, each its own job in `.github/workflows/ci.yml`
-(`fmt`, `docs`, `validate`, `tf-test`, `tf-policy`, `actionlint`), with `no-emdash` (the tracked files and
-the pull request's title, body and commits) and `pr-title / conventional-commits` beside them. A
+(`fmt`, `docs`, `validate`, `tf-test`, `tf-policy`, `actionlint`), with `no-emdash` (the tracked files),
+`no-emdash-messages` (the pull request's title, body and commits, never required) and
+`pr-title / conventional-commits` beside them. A
 session never runs `terraform plan` or `apply` against an account: no credentials exist here.
 
 ## Hazard: this module creates infrastructure that carries PHI
