@@ -52,7 +52,7 @@ destinations:
 For files the partner sends, point a file source at a prefix under its home, such as
 `partners/lab/inbox`.
 
-## How partners reach it
+## Let partners reach the server
 
 The server's endpoint is a VPC endpoint with no Elastic IP: it is internal to your VPC, reachable on
 port 22 from `sftp_allowed_cidr_blocks` alone. `0.0.0.0/0`, and any other `/0` block, is refused.
