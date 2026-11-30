@@ -46,17 +46,10 @@ plan before you apply.
 
 ## Run the checks yourself
 
-From a clone, on the versions `mise.toml` pins:
-
-```sh
-mise exec terraform -- terraform fmt -check -recursive
-npx --yes @cosyte/script-utils@0.1.16 no-emdash
-mise exec terraform-docs -- scripts/docs.sh
-mise exec terraform -- scripts/validate.sh
-mise exec trivy -- scripts/policy.sh
-mise exec actionlint -- actionlint
-mise exec terraform -- scripts/test.sh
-```
+From a clone, run the commands under "The gate" in
+[`AGENTS.md`](https://github.com/cosyte/terraform-aws-pathways/blob/main/AGENTS.md#the-gate), in
+the order written there, on the versions `mise.toml` pins. CI runs the same checks on every pull
+request.
 
 ## Current numbers
 
