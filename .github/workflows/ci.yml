@@ -3,10 +3,12 @@
 # pull request reaches the same answer. Nothing here plans against or applies to a real account.
 #
 #   fmt         terraform fmt -check -recursive
-#   docs        the generated docs-content/ pages match the code, every example has a page
-#               (scripts/docs.sh), and docs-content/ passes the docs-content structure check
 #   validate    the layout, then terraform init -backend=false and validate, the module, each
-#               submodule and each example (scripts/validate.sh), then the CLAUDE.md card check
+#               submodule and each example (scripts/validate.sh), then the CLAUDE.md card check,
+#               then the docs: the generated docs-content/ pages match the code, every example has
+#               a page (scripts/docs.sh), and docs-content/ passes the docs-content structure check.
+#               The docs run here, in a required job, so a page that differs from the code blocks a
+#               merge.
 #   tf-test     terraform test per subject under tests/, mocked aws provider, plan only
 #               (scripts/test.sh), then the release's two archives built from that run, as the
 #               release workflow builds them
@@ -54,12 +56,28 @@ jobs:
       - name: terraform fmt
         run: terraform fmt -check -recursive -diff
 
-  docs:
-    name: docs
+  validate:
+    name: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read the pinned Terraform version
+        id: pins
+        run: echo "terraform=$(awk -F'"' '/^terraform[[:space:]]*=/ {print $(NF-1)}' mise.toml)" >> "$GITHUB_OUTPUT"
+
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ steps.pins.outputs.terraform }}
+          terraform_wrapper: false
+
+      - name: the layout, and terraform validate of the module, each submodule and each example
+        run: scripts/validate.sh
+
+      # The CLAUDE.md card check, from our shared toolchain, at an exact version.
+      - name: CLAUDE.md card check
+        run: npx --yes @cosyte/script-utils@0.1.16 claude-card
 
       - name: Install terraform-docs at the version pinned in mise.toml
         run: |
@@ -84,29 +102,6 @@ jobs:
       # The docs-content standard's structure check, from our shared toolchain, at an exact version.
       - name: docs-content structure check
         run: npx --yes --package=@cosyte/script-utils@0.1.12 -- cosyte-docs-content
-
-  validate:
-    name: validate
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Read the pinned Terraform version
-        id: pins
-        run: echo "terraform=$(awk -F'"' '/^terraform[[:space:]]*=/ {print $(NF-1)}' mise.toml)" >> "$GITHUB_OUTPUT"
-
-      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          terraform_version: ${{ steps.pins.outputs.terraform }}
-          terraform_wrapper: false
-
-      - name: the layout, and terraform validate of the module, each submodule and each example
-        run: scripts/validate.sh
-
-      # The CLAUDE.md card check, from our shared toolchain, at an exact version.
-      - name: CLAUDE.md card check
-        run: npx --yes @cosyte/script-utils@0.1.16 claude-card
 
   tf-test:
     name: tf-test
